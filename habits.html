@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Habits - My Planner</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f5fc;
+            color: #30254d;
+        }
+
+        button,
+        input,
+        select {
+            font-family: inherit;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================== */
+
+        .sidebar {
+            width: 240px;
+            background: #ddd5f3;
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo h1 {
+            font-family: Georgia, serif;
+            font-size: 28px;
+            color: #33265e;
+        }
+
+        .logo p {
+            margin-top: 7px;
+            font-size: 12px;
+            color: #71658e;
+            letter-spacing: 2px;
+        }
+
+        .menu {
+            list-style: none;
+        }
+
+        .menu li {
+            margin-bottom: 10px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 13px 15px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #41355f;
+            transition: 0.2s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #8062b7;
+            color: white;
+        }
+
+        /* =========================
+           MAIN
+        ========================== */
+
+        .main {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            font-family: Georgia, serif;
+            font-size: 32px;
+            color: #30245a;
+        }
+
+        .header p {
+            margin-top: 7px;
+            color: #817694;
+        }
+
+        /* =========================
+           SUMMARY
+        ========================== */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid #e4dff0;
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .summary-card h4 {
+            color: #76698e;
+            font-size: 13px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h3 {
+            color: #4d397d;
+            font-size: 28px;
+        }
+
+        .summary-card p {
+            color: #9187a1;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        /* =========================
+           CARD
+        ========================== */
+
+        .card {
+            background: white;
+            border: 1px solid #e4dff0;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            color: #34275d;
+            margin-bottom: 20px;
+        }
+
+        /* =========================
+           ADD HABIT
+        ========================== */
+
+        .habit-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 10px;
+        }
+
+        .habit-form input,
+        .habit-form select {
+            padding: 12px;
+            border: 1px solid #ddd5e9;
+            border-radius: 10px;
+            outline: none;
+            background: white;
+        }
+
+        .habit-form input:focus,
+        .habit-form select:focus {
+            border-color: #8062b7;
+        }
+
+        .habit-form button {
+            border: none;
+            background: #8062b7;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* =========================
+           HABIT HEADER
+        ========================== */
+
+        .week-header {
+            display: grid;
+            grid-template-columns: 2fr repeat(7, 1fr) 45px;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 10px;
+            color: #9187a1;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .week-header div:first-child {
+            text-align: left;
+        }
+
+        /* =========================
+           HABIT ROW
+        ========================== */
+
+        .habit-row {
+            display: grid;
+            grid-template-columns: 2fr repeat(7, 1fr) 45px;
+            gap: 8px;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid #eeeaf3;
+        }
+
+        .habit-row:last-child {
+            border-bottom: none;
+        }
+
+        .habit-name {
+            font-weight: bold;
+            color: #443568;
+        }
+
+        .habit-category {
+            display: block;
+            margin-top: 5px;
+            color: #9187a1;
+            font-size: 11px;
+        }
+
+        .day-check {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .day-check input {
+            display: none;
+        }
+
+        .check-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: #eee9f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            color: transparent;
+            transition: 0.2s;
+        }
+
+        .day-check input:checked + .check-box {
+            background: #8062b7;
+            color: white;
+        }
+
+        .delete-btn {
+            border: none;
+            background: transparent;
+            color: #a16d8f;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .empty {
+            text-align: center;
+            color: #9187a1;
+            padding: 35px;
+        }
+
+        /* =========================
+           MOBILE
+        ========================== */
+
+        @media (max-width: 900px) {
+
+            .habit-form {
+                grid-template-columns: 1fr;
+            }
+
+            .week-header,
+            .habit-row {
+                min-width: 750px;
+            }
+
+            .card {
+                overflow-x: auto;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 700px) {
+
+            .container {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                padding: 15px;
+            }
+
+            .menu {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .menu li {
+                min-width: 90px;
+            }
+
+            .menu a {
+                text-align: center;
+                padding: 10px;
+            }
+
+            .main {
+                padding: 15px;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h1>My Planner</h1>
+            <p>PLAN • FOCUS • GROW</p>
+        </div>
+
+        <ul class="menu">
+
+            <li>
+                <a href="index.html">⌂ Home</a>
+            </li>
+
+            <li>
+                <a href="calendar.html">▣ Calendar</a>
+            </li>
+
+            <li>
+                <a href="tasks.html">✓ Tasks</a>
+            </li>
+
+            <li>
+                <a href="goals.html">◎ Goals</a>
+            </li>
+
+            <li>
+                <a href="habits.html" class="active">♡ Habits</a>
+            </li>
+
+            <li>
+                <a href="notes.html">☷ Notes</a>
+            </li>
+
+            <li>
+                <a href="settings.html">⚙ Settings</a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <div class="header">
+
+            <h2>My Habits</h2>
+
+            <p>
+                Build small habits that create big results.
+            </p>
+
+        </div>
+
+
+        <!-- SUMMARY -->
+
+        <section class="summary">
+
+            <div class="summary-card">
+
+                <h4>Total Habits</h4>
+
+                <h3 id="totalHabits">0</h3>
+
+                <p>
+                    Habits you're tracking
+                </p>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h4>Completed Today</h4>
+
+                <h3 id="completedToday">0</h3>
+
+                <p>
+                    Keep your momentum going
+                </p>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h4>Best Streak</h4>
+
+                <h3 id="bestStreak">0</h3>
+
+                <p>
+                    Days completed
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ADD HABIT -->
+
+        <section class="card">
+
+            <h3>Add New Habit</h3>
+
+            <form
+                class="habit-form"
+                id="habitForm">
+
+                <input
+                    type="text"
+                    id="habitName"
+                    placeholder="Habit name..."
+                    required
+                >
+
+                <select id="habitCategory">
+
+                    <option value="Personal">
+                        Personal
+                    </option>
+
+                    <option value="School">
+                        School
+                    </option>
+
+                    <option value="Health">
+                        Health
+                    </option>
+
+                    <option value="Work">
+                        Work
+                    </option>
+
+                    <option value="Business">
+                        Business
+                    </option>
+
+                </select>
+
+                <button type="submit">
+                    + Add Habit
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- HABITS -->
+
+        <section class="card">
+
+            <h3>Weekly Habit Tracker</h3>
+
+            <div class="week-header">
+
+                <div>Habit</div>
+
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+                <div>Sun</div>
+
+                <div></div>
+
+            </div>
+
+
+            <div id="habitsList"></div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    /* =========================
+       LOAD HABITS
+    ========================== */
+
+    let habits =
+        JSON.parse(
+            localStorage.getItem("plannerHabits")
+        ) || [];
+
+
+    /* =========================
+       SAVE HABITS
+    ========================== */
+
+    function saveHabits() {
+
+        localStorage.setItem(
+            "plannerHabits",
+            JSON.stringify(habits)
+        );
+
+    }
+
+
+    /* =========================
+       ADD HABIT
+    ========================== */
+
+    document
+        .getElementById("habitForm")
+        .addEventListener(
+            "submit",
+            function(event) {
+
+                event.preventDefault();
+
+
+                const name =
+                    document
+                        .getElementById("habitName")
+                        .value
+                        .trim();
+
+
+                const category =
+                    document
+                        .getElementById("habitCategory")
+                        .value;
+
+
+                if (!name) {
+                    return;
+                }
+
+
+                habits.push({
+
+                    id: Date.now(),
+
+                    name: name,
+
+                    category: category,
+
+                    completed: [
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false
+                    ],
+
+                    /* Tracks actual consecutive days */
+                    streak: 0
+
+                });
+
+
+                saveHabits();
+
+                displayHabits();
+
+                document
+                    .getElementById("habitForm")
+                    .reset();
+
+            }
+        );
+
+
+    /* =========================
+       DISPLAY HABITS
+    ========================== */
+
+    function displayHabits() {
+
+        const container =
+            document.getElementById(
+                "habitsList"
+            );
+
+
+        container.innerHTML = "";
+
+
+        if (habits.length === 0) {
+
+            container.innerHTML = `
+                <div class="empty">
+                    No habits yet.
+                    Add your first habit above!
+                </div>
+            `;
+
+            updateSummary();
+
+            return;
+
+        }
+
+
+        habits.forEach(habit => {
+
+            const row =
+                document.createElement("div");
+
+            row.className =
+                "habit-row";
+
+
+            let html = `
+
+                <div class="habit-name">
+
+                    ${escapeHTML(habit.name)}
+
+                    <span class="habit-category">
+                        ${escapeHTML(habit.category)}
+                    </span>
+
+                </div>
+
+            `;
+
+
+            for (
+                let day = 0;
+                day < 7;
+                day++
+            ) {
+
+                const checked =
+                    habit.completed[day]
+                        ? "checked"
+                        : "";
+
+
+                html += `
+
+                    <label class="day-check">
+
+                        <input
+                            type="checkbox"
+                            ${checked}
+                            onchange="
+                                toggleHabit(
+                                    ${habit.id},
+                                    ${day}
+                                )
+                            "
+                        >
+
+                        <span class="check-box">
+                            ✓
+                        </span>
+
+                    </label>
+
+                `;
+
+            }
+
+
+            html += `
+
+                <button
+                    class="delete-btn"
+                    onclick="deleteHabit(${habit.id})">
+
+                    ×
+
+                </button>
+
+            `;
+
+
+            row.innerHTML = html;
+
+            container.appendChild(row);
+
+        });
+
+
+        updateSummary();
+
+    }
+
+
+    /* =========================
+       TOGGLE HABIT
+    ========================== */
+
+    function toggleHabit(id, day) {
+
+        const habit =
+            habits.find(
+                item =>
+                    item.id === id
+            );
+
+
+        if (!habit) {
+            return;
+        }
+
+
+        habit.completed[day] =
+            !habit.completed[day];
+
+
+        calculateStreak(habit);
+
+        saveHabits();
+
+        displayHabits();
+
+    }
+
+
+    /* =========================
+       CALCULATE STREAK
+    ========================== */
+
+    function calculateStreak(habit) {
+
+        let streak = 0;
+
+
+        /*
+         Count consecutive completed
+         days starting from today.
+        */
+
+        const today =
+            new Date().getDay();
+
+
+        /*
+         JavaScript:
+         Sunday = 0
+         Monday = 1
+         ...
+         Saturday = 6
+
+         Our array:
+         Monday = 0
+         Tuesday = 1
+         ...
+         Sunday = 6
+        */
+
+        let index =
+            today === 0
+                ? 6
+                : today - 1;
+
+
+        for (
+            let i = index;
+            i >= 0;
+            i--
+        ) {
+
+            if (
+                habit.completed[i]
+            ) {
+
+                streak++;
+
+            } else {
+
+                break;
+
+            }
+
+        }
+
+
+        habit.streak =
+            streak;
+
+    }
+
+
+    /* =========================
+       DELETE HABIT
+    ========================== */
+
+    function deleteHabit(id) {
+
+        habits =
+            habits.filter(
+                habit =>
+                    habit.id !== id
+            );
+
+
+        saveHabits();
+
+        displayHabits();
+
+    }
+
+
+    /* =========================
+       SUMMARY
+    ========================== */
+
+    function updateSummary() {
+
+        const total =
+            habits.length;
+
+
+        const today =
+            new Date().getDay();
+
+
+        const todayIndex =
+            today === 0
+                ? 6
+                : today - 1;
+
+
+        const completedToday =
+            habits.filter(
+                habit =>
+                    habit.completed &&
+                    habit.completed[todayIndex]
+            ).length;
+
+
+        let bestStreak = 0;
+
+
+        habits.forEach(habit => {
+
+            calculateStreak(habit);
+
+
+            if (
+                habit.streak >
+                bestStreak
+            ) {
+
+                bestStreak =
+                    habit.streak;
+
+            }
+
+        });
+
+
+        document
+            .getElementById("totalHabits")
+            .textContent =
+            total;
+
+
+        document
+            .getElementById("completedToday")
+            .textContent =
+            completedToday;
+
+
+        document
+            .getElementById("bestStreak")
+            .textContent =
+            bestStreak;
+
+    }
+
+
+    /* =========================
+       ESCAPE TEXT
+    ========================== */
+
+    function escapeHTML(text) {
+
+        const div =
+            document.createElement("div");
+
+        div.textContent =
+            text;
+
+        return div.innerHTML;
+
+    }
+
+
+    /* =========================
+       START
+    ========================== */
+
+    displayHabits();
+
+</script>
+
+</body>
+</html><script>
+    /* =========================
+       GLOBAL PLANNER THEME
+    ========================= */
+
+    function applyPlannerTheme() {
+
+        const darkMode =
+            localStorage.getItem("plannerDarkMode") === "true";
+
+        const theme =
+            localStorage.getItem("plannerTheme") || "lavender";
+
+
+        /* DARK MODE */
+
+        if (darkMode) {
+            document.body.classList.add("dark");
+        } else {
+            document.body.classList.remove("dark");
+        }
+
+
+        /* THEME COLORS */
+
+        const themes = {
+
+            lavender: {
+                primary: "#8062b7",
+                sidebar: "#ddd5f3",
+                soft: "#eee8f8"
+            },
+
+            blue: {
+                primary: "#5577b8",
+                sidebar: "#dce5f5",
+                soft: "#e9eef9"
+            },
+
+            green: {
+                primary: "#5b9472",
+                sidebar: "#dcece3",
+                soft: "#e7f2eb"
+            }
+
+        };
+
+
+        const selected =
+            themes[theme] || themes.lavender;
+
+
+        document.documentElement.style.setProperty(
+            "--primary",
+            selected.primary
+        );
+
+        document.documentElement.style.setProperty(
+            "--sidebar",
+            selected.sidebar
+        );
+
+        document.documentElement.style.setProperty(
+            "--soft",
+            selected.soft
+        );
+
+    }
+
+
+    applyPlannerTheme();
+</script>

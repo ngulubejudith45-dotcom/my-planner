@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tasks - My Planner</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f7f5fc;
+            color: #30254d;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 240px;
+            background: #ddd5f3;
+            padding: 25px 18px;
+            min-height: 100vh;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #6f4fa3;
+            margin-bottom: 35px;
+        }
+
+        .menu-title {
+            font-size: 12px;
+            color: #756b89;
+            margin: 20px 10px 10px;
+            text-transform: uppercase;
+        }
+
+        .menu a {
+            display: block;
+            text-decoration: none;
+            color: #4a3d65;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+        }
+
+        .menu a:hover {
+            background: #c9b9e8;
+        }
+
+        .menu a.active {
+            background: #8062b7;
+            color: white;
+        }
+
+        /* MAIN */
+
+        .main {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .top {
+            margin-bottom: 25px;
+        }
+
+        .top h1 {
+            font-size: 28px;
+        }
+
+        .top p {
+            color: #766b88;
+            margin-top: 5px;
+        }
+
+        /* SUMMARY */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 18px;
+            box-shadow: 0 5px 18px rgba(90, 70, 120, 0.08);
+        }
+
+        .summary-card h3 {
+            font-size: 13px;
+            color: #81758f;
+            margin-bottom: 10px;
+        }
+
+        .summary-card strong {
+            font-size: 28px;
+            color: #6f4fa3;
+        }
+
+        /* ADD TASK */
+
+        .add-box {
+            background: white;
+            padding: 22px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 18px rgba(90, 70, 120, 0.08);
+        }
+
+        .add-box h2 {
+            margin-bottom: 18px;
+        }
+
+        .form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 10px;
+        }
+
+        input,
+        select {
+            padding: 13px;
+            border: 1px solid #ddd5ea;
+            border-radius: 10px;
+            outline: none;
+            background: #faf9fd;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #8062b7;
+        }
+
+        button {
+            border: none;
+            background: #8062b7;
+            color: white;
+            padding: 13px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #6f4fa3;
+        }
+
+        /* TASK AREA */
+
+        .task-box {
+            background: white;
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 5px 18px rgba(90, 70, 120, 0.08);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .filter {
+            background: #eee8f8;
+            color: #6f4fa3;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .filter.active {
+            background: #8062b7;
+            color: white;
+        }
+
+        /* TASK */
+
+        .task {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 16px;
+            border: 1px solid #e6e0ef;
+            border-radius: 13px;
+            margin-bottom: 10px;
+        }
+
+        .task-check {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #8062b7;
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .task.completed .task-name {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .task-meta {
+            font-size: 12px;
+            color: #8a8094;
+        }
+
+        .priority {
+            padding: 5px 9px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .high {
+            background: #f3dddd;
+            color: #a54d4d;
+        }
+
+        .medium {
+            background: #f4ecd5;
+            color: #92732d;
+        }
+
+        .low {
+            background: #dfeee4;
+            color: #4d825d;
+        }
+
+        .delete {
+            background: #eee8f8;
+            color: #6f4fa3;
+            padding: 8px 11px;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 1000px) {
+            .form {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .summary {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 750px) {
+            body {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .menu {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .menu a {
+                margin: 0;
+            }
+
+            .main {
+                padding: 20px;
+            }
+
+            .form {
+                grid-template-columns: 1fr;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .task-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            My Planner
+        </div>
+
+        <div class="menu-title">
+            Menu
+        </div>
+
+        <nav class="menu">
+
+            <a href="index.html">Home</a>
+
+            <a href="calendar.html">Calendar</a>
+
+            <a href="tasks.html" class="active">Tasks</a>
+
+            <a href="goals.html">Goals</a>
+
+            <a href="habits.html">Habits</a>
+
+            <a href="notes.html">Notes</a>
+
+            <a href="settings.html">Settings</a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <div class="top">
+
+            <h1>My Tasks</h1>
+
+            <p>
+                Organize what you need to get done.
+            </p>
+
+        </div>
+
+
+        <!-- SUMMARY -->
+
+        <section class="summary">
+
+            <div class="summary-card">
+                <h3>Total Tasks</h3>
+                <strong id="totalTasks">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <h3>Completed</h3>
+                <strong id="completedTasks">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <h3>Pending</h3>
+                <strong id="pendingTasks">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <h3>High Priority</h3>
+                <strong id="highTasks">0</strong>
+            </div>
+
+        </section>
+
+
+        <!-- ADD TASK -->
+
+        <section class="add-box">
+
+            <h2>Add New Task</h2>
+
+            <div class="form">
+
+                <input
+                    type="text"
+                    id="taskName"
+                    placeholder="Task name"
+                >
+
+                <select id="taskCategory">
+
+                    <option value="Personal">
+                        Personal
+                    </option>
+
+                    <option value="School">
+                        School
+                    </option>
+
+                    <option value="Work">
+                        Work
+                    </option>
+
+                    <option value="Business">
+                        Business
+                    </option>
+
+                </select>
+
+
+                <select id="taskPriority">
+
+                    <option value="High">
+                        High
+                    </option>
+
+                    <option value="Medium" selected>
+                        Medium
+                    </option>
+
+                    <option value="Low">
+                        Low
+                    </option>
+
+                </select>
+
+
+                <input
+                    type="date"
+                    id="taskDate"
+                >
+
+
+                <button onclick="addTask()">
+                    Add Task
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- TASKS -->
+
+        <section class="task-box">
+
+            <div class="task-header">
+
+                <h2>Task List</h2>
+
+                <div class="filters">
+
+                    <button
+                        class="filter active"
+                        onclick="setFilter('all', this)"
+                    >
+                        All
+                    </button>
+
+                    <button
+                        class="filter"
+                        onclick="setFilter('pending', this)"
+                    >
+                        Pending
+                    </button>
+
+                    <button
+                        class="filter"
+                        onclick="setFilter('completed', this)"
+                    >
+                        Completed
+                    </button>
+
+                    <button
+                        class="filter"
+                        onclick="setFilter('high', this)"
+                    >
+                        High Priority
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div id="taskList"></div>
+
+        </section>
+
+    </main>
+
+
+    <script>
+
+        /*
+        =================================
+        TASK DATA
+        =================================
+        */
+
+        let tasks =
+            JSON.parse(
+                localStorage.getItem("plannerTasks")
+            ) || [];
+
+
+        let currentFilter = "all";
+
+
+        /*
+        =================================
+        ADD TASK
+        =================================
+        */
+
+        function addTask() {
+
+            const name =
+                document.getElementById("taskName")
+                .value
+                .trim();
+
+            const category =
+                document.getElementById("taskCategory")
+                .value;
+
+            const priority =
+                document.getElementById("taskPriority")
+                .value;
+
+            const dueDate =
+                document.getElementById("taskDate")
+                .value;
+
+
+            if (name === "") {
+
+                alert("Please enter a task.");
+
+                return;
+            }
+
+
+            const newTask = {
+
+                id: Date.now(),
+
+                name: name,
+
+                category: category,
+
+                priority: priority,
+
+                dueDate: dueDate,
+
+                completed: false
+
+            };
+
+
+            tasks.push(newTask);
+
+
+            saveTasks();
+
+
+            document.getElementById("taskName").value = "";
+
+            document.getElementById("taskDate").value = "";
+
+        }
+
+
+        /*
+        =================================
+        SAVE TASKS
+        =================================
+        */
+
+        function saveTasks() {
+
+            localStorage.setItem(
+                "plannerTasks",
+                JSON.stringify(tasks)
+            );
+
+            displayTasks();
+
+        }
+
+
+        /*
+        =================================
+        COMPLETE TASK
+        =================================
+        */
+
+        function toggleTask(id) {
+
+            const task =
+                tasks.find(task => task.id === id);
+
+            if (!task) return;
+
+            task.completed =
+                !task.completed;
+
+            saveTasks();
+
+        }
+
+
+        /*
+        =================================
+        DELETE TASK
+        =================================
+        */
+
+        function deleteTask(id) {
+
+            tasks =
+                tasks.filter(
+                    task => task.id !== id
+                );
+
+            saveTasks();
+
+        }
+
+
+        /*
+        =================================
+        FILTER
+        =================================
+        */
+
+        function setFilter(filter, button) {
+
+            currentFilter = filter;
+
+
+            document
+                .querySelectorAll(".filter")
+                .forEach(btn => {
+
+                    btn.classList.remove("active");
+
+                });
+
+
+            button.classList.add("active");
+
+
+            displayTasks();
+
+        }
+
+
+        /*
+        =================================
+        DISPLAY TASKS
+        =================================
+        */
+
+        function displayTasks() {
+
+            const list =
+                document.getElementById("taskList");
+
+
+            let filteredTasks = tasks;
+
+
+            if (currentFilter === "pending") {
+
+                filteredTasks =
+                    tasks.filter(
+                        task => !task.completed
+                    );
+
+            }
+
+
+            if (currentFilter === "completed") {
+
+                filteredTasks =
+                    tasks.filter(
+                        task => task.completed
+                    );
+
+            }
+
+
+            if (currentFilter === "high") {
+
+                filteredTasks =
+                    tasks.filter(
+                        task => task.priority === "High"
+                    );
+
+            }
+
+
+            list.innerHTML = "";
+
+
+            if (filteredTasks.length === 0) {
+
+                list.innerHTML = `
+
+                    <p style="
+                        text-align:center;
+                        padding:30px;
+                        color:#8a8094;
+                    ">
+                        No tasks found.
+                    </p>
+
+                `;
+
+            }
+
+
+            filteredTasks.forEach(task => {
+
+                const taskDiv =
+                    document.createElement("div");
+
+
+                taskDiv.className =
+                    "task" +
+                    (task.completed
+                        ? " completed"
+                        : "");
+
+
+                const date =
+                    task.dueDate
+                    ? task.dueDate
+                    : "No due date";
+
+
+                taskDiv.innerHTML = `
+
+                    <input
+                        type="checkbox"
+                        class="task-check"
+                        ${task.completed ? "checked" : ""}
+                        onchange="toggleTask(${task.id})"
+                    >
+
+
+                    <div class="task-info">
+
+                        <div class="task-name">
+                            ${task.name}
+                        </div>
+
+                        <div class="task-meta">
+                            ${task.category}
+                            • Due: ${date}
+                        </div>
+
+                    </div>
+
+
+                    <span
+                        class="priority ${task.priority.toLowerCase()}"
+                    >
+                        ${task.priority}
+                    </span>
+
+
+                    <button
+                        class="delete"
+                        onclick="deleteTask(${task.id})"
+                    >
+                        Delete
+                    </button>
+
+                `;
+
+
+                list.appendChild(taskDiv);
+
+            });
+
+
+            updateSummary();
+
+        }
+
+
+        /*
+        =================================
+        UPDATE SUMMARY
+        =================================
+        */
+
+        function updateSummary() {
+
+            const total =
+                tasks.length;
+
+
+            const completed =
+                tasks.filter(
+                    task => task.completed
+                ).length;
+
+
+            const pending =
+                total - completed;
+
+
+            const high =
+                tasks.filter(
+                    task =>
+                        task.priority === "High" &&
+                        !task.completed
+                ).length;
+
+
+            document.getElementById("totalTasks")
+                .textContent = total;
+
+            document.getElementById("completedTasks")
+                .textContent = completed;
+
+            document.getElementById("pendingTasks")
+                .textContent = pending;
+
+            document.getElementById("highTasks")
+                .textContent = high;
+
+        }
+
+
+        /*
+        =================================
+        START
+        =================================
+        */
+
+        displayTasks();
+
+    </script>
+
+</body>
+</html><script>
+    /* =========================
+       GLOBAL PLANNER THEME
+    ========================= */
+
+    function applyPlannerTheme() {
+
+        const darkMode =
+            localStorage.getItem("plannerDarkMode") === "true";
+
+        const theme =
+            localStorage.getItem("plannerTheme") || "lavender";
+
+
+        /* DARK MODE */
+
+        if (darkMode) {
+            document.body.classList.add("dark");
+        } else {
+            document.body.classList.remove("dark");
+        }
+
+
+        /* THEME COLORS */
+
+        const themes = {
+
+            lavender: {
+                primary: "#8062b7",
+                sidebar: "#ddd5f3",
+                soft: "#eee8f8"
+            },
+
+            blue: {
+                primary: "#5577b8",
+                sidebar: "#dce5f5",
+                soft: "#e9eef9"
+            },
+
+            green: {
+                primary: "#5b9472",
+                sidebar: "#dcece3",
+                soft: "#e7f2eb"
+            }
+
+        };
+
+
+        const selected =
+            themes[theme] || themes.lavender;
+
+
+        document.documentElement.style.setProperty(
+            "--primary",
+            selected.primary
+        );
+
+        document.documentElement.style.setProperty(
+            "--sidebar",
+            selected.sidebar
+        );
+
+        document.documentElement.style.setProperty(
+            "--soft",
+            selected.soft
+        );
+
+    }
+
+
+    applyPlannerTheme();
+</script>

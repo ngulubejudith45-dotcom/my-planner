@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Planner - Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background:
+                linear-gradient(135deg, #ddd5f3, #f7f5fc, #cfc1eb);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Decorative circles */
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(2px);
+        }
+
+        .circle.one {
+            width: 220px;
+            height: 220px;
+            background: #8062b7;
+            top: -70px;
+            left: -70px;
+            opacity: 0.5;
+        }
+
+        .circle.two {
+            width: 260px;
+            height: 260px;
+            background: #b9a5df;
+            bottom: -100px;
+            right: -80px;
+            opacity: 0.6;
+        }
+
+        .login-container {
+            width: 90%;
+            max-width: 420px;
+            padding: 40px 35px;
+            border-radius: 25px;
+
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+
+            box-shadow: 0 20px 45px rgba(48, 37, 77, 0.18);
+
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 15px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 20px;
+            background: rgba(128, 98, 183, 0.85);
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+
+            box-shadow: 0 10px 25px rgba(128, 98, 183, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #30254d;
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #75698b;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #30254d;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid rgba(255,255,255,0.7);
+            border-radius: 13px;
+
+            background: rgba(255,255,255,0.45);
+            color: #30254d;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #8062b7;
+            box-shadow: 0 0 0 3px rgba(128, 98, 183, 0.15);
+        }
+
+        input::placeholder {
+            color: #8c829d;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 8px;
+
+            border: none;
+            border-radius: 13px;
+
+            background: #8062b7;
+            color: white;
+
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(128, 98, 183, 0.3);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .demo {
+            margin-top: 22px;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.25);
+            text-align: center;
+            color: #75698b;
+            font-size: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 32px 22px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="circle one"></div>
+    <div class="circle two"></div>
+
+    <div class="login-container">
+
+        <div class="logo">MP</div>
+
+        <h1>Welcome Back</h1>
+
+        <p class="subtitle">
+            Sign in to continue to My Planner
+        </p>
+
+        <form id="loginForm">
+
+            <div class="input-group">
+                <label for="username">Name</label>
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Enter your name"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="login-btn">
+                Login
+            </button>
+
+        </form>
+
+        <p id="message" class="message"></p>
+
+        <div class="demo">
+            Demo login: enter any name and password.
+        </div>
+
+    </div>
+
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const message = document.getElementById("message");
+
+        loginForm.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const username =
+                document.getElementById("username").value.trim();
+
+            const password =
+                document.getElementById("password").value.trim();
+
+            if (username === "" || password === "") {
+                message.textContent = "Please fill in all fields.";
+                message.style.color = "#b34d5c";
+                return;
+            }
+
+            // Save login information
+            localStorage.setItem("plannerLoggedIn", "true");
+            localStorage.setItem("plannerName", username);
+
+            message.textContent = "Login successful!";
+            message.style.color = "#4f805f";
+
+            // Open dashboard
+            setTimeout(function() {
+                window.location.href = "index.html";
+            }, 700);
+        });
+    </script>
+
+</body>
+</html>

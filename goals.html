@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Goals - My Planner</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f5fc;
+            color: #30254d;
+        }
+
+        button,
+        input,
+        select {
+            font-family: inherit;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 240px;
+            background: #ddd5f3;
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo h1 {
+            font-family: Georgia, serif;
+            font-size: 28px;
+            color: #33265e;
+        }
+
+        .logo p {
+            margin-top: 7px;
+            font-size: 12px;
+            color: #71658e;
+            letter-spacing: 2px;
+        }
+
+        .menu {
+            list-style: none;
+        }
+
+        .menu li {
+            margin-bottom: 10px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 13px 15px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #41355f;
+            transition: 0.2s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #8062b7;
+            color: white;
+        }
+
+        /* MAIN */
+
+        .main {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            font-family: Georgia, serif;
+            font-size: 32px;
+            color: #30245a;
+        }
+
+        .header p {
+            margin-top: 7px;
+            color: #817694;
+        }
+
+        /* SUMMARY */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid #e4dff0;
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .summary-card h4 {
+            color: #76698e;
+            font-size: 13px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h3 {
+            color: #4d397d;
+            font-size: 28px;
+        }
+
+        .summary-card p {
+            color: #9187a1;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        /* CARD */
+
+        .card {
+            background: white;
+            border: 1px solid #e4dff0;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            color: #34275d;
+            margin-bottom: 20px;
+        }
+
+        /* FORM */
+
+        .goal-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 10px;
+        }
+
+        .goal-form input,
+        .goal-form select {
+            padding: 12px;
+            border: 1px solid #ddd5e9;
+            border-radius: 10px;
+            outline: none;
+            background: white;
+        }
+
+        .goal-form input:focus,
+        .goal-form select:focus {
+            border-color: #8062b7;
+        }
+
+        .goal-form button {
+            border: none;
+            background: #8062b7;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* GOALS */
+
+        .goals-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .goal-card {
+            border: 1px solid #e8e2f1;
+            border-radius: 15px;
+            padding: 20px;
+            background: #fcfbfe;
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .goal-header h4 {
+            color: #423268;
+            font-size: 17px;
+        }
+
+        .delete-btn {
+            border: none;
+            background: transparent;
+            color: #a16d8f;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .category {
+            display: inline-block;
+            padding: 5px 9px;
+            background: #eee8f8;
+            color: #6a5197;
+            border-radius: 20px;
+            font-size: 11px;
+            margin-bottom: 15px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 7px;
+            color: #76698e;
+        }
+
+        .progress {
+            height: 9px;
+            background: #eeeaf4;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #8062b7;
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #9187a1;
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 900px) {
+
+            .goal-form {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .goals-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 700px) {
+
+            .container {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                padding: 15px;
+            }
+
+            .menu {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .menu li {
+                min-width: 90px;
+            }
+
+            .menu a {
+                text-align: center;
+                padding: 10px;
+            }
+
+            .main {
+                padding: 15px;
+            }
+
+            .goal-form {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h1>My Planner</h1>
+            <p>PLAN • FOCUS • GROW</p>
+        </div>
+
+        <ul class="menu">
+
+            <li>
+                <a href="index.html">⌂ Home</a>
+            </li>
+
+            <li>
+                <a href="calendar.html">▣ Calendar</a>
+            </li>
+
+            <li>
+                <a href="tasks.html">✓ Tasks</a>
+            </li>
+
+            <li>
+                <a href="goals.html" class="active">◎ Goals</a>
+            </li>
+
+            <li>
+                <a href="habits.html">♡ Habits</a>
+            </li>
+
+            <li>
+                <a href="notes.html">☷ Notes</a>
+            </li>
+
+            <li>
+                <a href="settings.html">⚙ Settings</a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <div class="header">
+
+            <h2>My Goals</h2>
+
+            <p>
+                Turn your plans into progress, one step at a time.
+            </p>
+
+        </div>
+
+
+        <!-- SUMMARY -->
+
+        <section class="summary">
+
+            <div class="summary-card">
+
+                <h4>Total Goals</h4>
+
+                <h3 id="totalGoals">0</h3>
+
+                <p>Goals you're working towards</p>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h4>In Progress</h4>
+
+                <h3 id="progressGoals">0</h3>
+
+                <p>Goals that need your attention</p>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h4>Completed</h4>
+
+                <h3 id="completedGoals">0</h3>
+
+                <p>Goals you've achieved</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ADD GOAL -->
+
+        <section class="card">
+
+            <h3>Create New Goal</h3>
+
+            <form
+                class="goal-form"
+                id="goalForm">
+
+                <input
+                    type="text"
+                    id="goalName"
+                    placeholder="Goal name..."
+                    required
+                >
+
+                <select id="goalCategory">
+
+                    <option value="Personal">
+                        Personal
+                    </option>
+
+                    <option value="Education">
+                        Education
+                    </option>
+
+                    <option value="Career">
+                        Career
+                    </option>
+
+                    <option value="Health">
+                        Health
+                    </option>
+
+                    <option value="Business">
+                        Business
+                    </option>
+
+                </select>
+
+                <input
+                    type="number"
+                    id="goalProgress"
+                    min="0"
+                    max="100"
+                    value="0"
+                    placeholder="Progress %"
+                >
+
+                <button type="submit">
+                    + Add Goal
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- GOALS LIST -->
+
+        <section class="card">
+
+            <h3>My Goals</h3>
+
+            <div
+                class="goals-grid"
+                id="goalsList">
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    /* =========================
+       LOAD GOALS
+    ========================== */
+
+    let goals =
+        JSON.parse(
+            localStorage.getItem("plannerGoals")
+        ) || [];
+
+
+    /* =========================
+       SAVE
+    ========================== */
+
+    function saveGoals() {
+
+        localStorage.setItem(
+            "plannerGoals",
+            JSON.stringify(goals)
+        );
+
+    }
+
+
+    /* =========================
+       ADD GOAL
+    ========================== */
+
+    document
+        .getElementById("goalForm")
+        .addEventListener(
+            "submit",
+            function(event) {
+
+                event.preventDefault();
+
+
+                const name =
+                    document
+                        .getElementById("goalName")
+                        .value
+                        .trim();
+
+
+                const category =
+                    document
+                        .getElementById("goalCategory")
+                        .value;
+
+
+                let progress =
+                    Number(
+                        document
+                            .getElementById("goalProgress")
+                            .value
+                    );
+
+
+                if (progress < 0) {
+                    progress = 0;
+                }
+
+                if (progress > 100) {
+                    progress = 100;
+                }
+
+
+                if (!name) {
+                    return;
+                }
+
+
+                goals.push({
+
+                    id: Date.now(),
+
+                    name: name,
+
+                    category: category,
+
+                    progress: progress
+
+                });
+
+
+                saveGoals();
+
+                displayGoals();
+
+                document
+                    .getElementById("goalForm")
+                    .reset();
+
+                document
+                    .getElementById("goalProgress")
+                    .value = 0;
+
+            }
+        );
+
+
+    /* =========================
+       DISPLAY GOALS
+    ========================== */
+
+    function displayGoals() {
+
+        const list =
+            document.getElementById(
+                "goalsList"
+            );
+
+
+        list.innerHTML = "";
+
+
+        if (goals.length === 0) {
+
+            list.innerHTML = `
+                <div class="empty">
+                    No goals yet.
+                    Create your first goal above!
+                </div>
+            `;
+
+            updateSummary();
+
+            return;
+
+        }
+
+
+        goals.forEach(goal => {
+
+            const progress =
+                Number(goal.progress) || 0;
+
+
+            const card =
+                document.createElement("div");
+
+            card.className =
+                "goal-card";
+
+
+            card.innerHTML = `
+
+                <div class="goal-header">
+
+                    <h4>
+                        ${escapeHTML(goal.name)}
+                    </h4>
+
+                    <button
+                        class="delete-btn"
+                        onclick="deleteGoal(${goal.id})">
+                        ×
+                    </button>
+
+                </div>
+
+
+                <span class="category">
+                    ${escapeHTML(goal.category)}
+                </span>
+
+
+                <div class="progress-info">
+
+                    <span>Progress</span>
+
+                    <span>${progress}%</span>
+
+                </div>
+
+
+                <div class="progress">
+
+                    <div
+                        class="progress-bar"
+                        style="width:${progress}%">
+                    </div>
+
+                </div>
+
+            `;
+
+
+            list.appendChild(card);
+
+        });
+
+
+        updateSummary();
+
+    }
+
+
+    /* =========================
+       DELETE GOAL
+    ========================== */
+
+    function deleteGoal(id) {
+
+        goals =
+            goals.filter(
+                goal =>
+                    goal.id !== id
+            );
+
+
+        saveGoals();
+
+        displayGoals();
+
+    }
+
+
+    /* =========================
+       SUMMARY
+    ========================== */
+
+    function updateSummary() {
+
+        const total =
+            goals.length;
+
+
+        const completed =
+            goals.filter(
+                goal =>
+                    Number(goal.progress) >= 100
+            ).length;
+
+
+        const inProgress =
+            goals.filter(
+                goal =>
+                    Number(goal.progress) > 0 &&
+                    Number(goal.progress) < 100
+            ).length;
+
+
+        document
+            .getElementById("totalGoals")
+            .textContent = total;
+
+
+        document
+            .getElementById("progressGoals")
+            .textContent = inProgress;
+
+
+        document
+            .getElementById("completedGoals")
+            .textContent = completed;
+
+    }
+
+
+    /* =========================
+       PROTECT TEXT
+    ========================== */
+
+    function escapeHTML(text) {
+
+        const div =
+            document.createElement("div");
+
+        div.textContent =
+            text;
+
+        return div.innerHTML;
+
+    }
+
+
+    /* =========================
+       START
+    ========================== */
+
+    displayGoals();
+
+</script>
+
+</body>
+</html><script>
+    /* =========================
+       GLOBAL PLANNER THEME
+    ========================= */
+
+    function applyPlannerTheme() {
+
+        const darkMode =
+            localStorage.getItem("plannerDarkMode") === "true";
+
+        const theme =
+            localStorage.getItem("plannerTheme") || "lavender";
+
+
+        /* DARK MODE */
+
+        if (darkMode) {
+            document.body.classList.add("dark");
+        } else {
+            document.body.classList.remove("dark");
+        }
+
+
+        /* THEME COLORS */
+
+        const themes = {
+
+            lavender: {
+                primary: "#8062b7",
+                sidebar: "#ddd5f3",
+                soft: "#eee8f8"
+            },
+
+            blue: {
+                primary: "#5577b8",
+                sidebar: "#dce5f5",
+                soft: "#e9eef9"
+            },
+
+            green: {
+                primary: "#5b9472",
+                sidebar: "#dcece3",
+                soft: "#e7f2eb"
+            }
+
+        };
+
+
+        const selected =
+            themes[theme] || themes.lavender;
+
+
+        document.documentElement.style.setProperty(
+            "--primary",
+            selected.primary
+        );
+
+        document.documentElement.style.setProperty(
+            "--sidebar",
+            selected.sidebar
+        );
+
+        document.documentElement.style.setProperty(
+            "--soft",
+            selected.soft
+        );
+
+    }
+
+
+    applyPlannerTheme();
+</script>

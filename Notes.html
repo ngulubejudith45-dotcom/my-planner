@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Planner - Notes</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f7f5fc;
+            color: #30254d;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 230px;
+            background: #ddd5f3;
+            padding: 25px 15px;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo h2 {
+            color: #8062b7;
+        }
+
+        .logo p {
+            font-size: 12px;
+            color: #665783;
+            margin-top: 5px;
+        }
+
+        .nav a {
+            display: block;
+            text-decoration: none;
+            color: #33265e;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: #8062b7;
+            color: white;
+        }
+
+        /* MAIN */
+        .main {
+            margin-left: 230px;
+            width: calc(100% - 230px);
+            padding: 30px;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 30px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #75698b;
+        }
+
+        /* EDITOR */
+        .editor {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(80, 60, 120, 0.08);
+            margin-bottom: 25px;
+        }
+
+        .editor h2 {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #e4dff0;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            background: #faf9fd;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #8062b7;
+        }
+
+        textarea {
+            height: 150px;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .save-btn {
+            background: #8062b7;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #eee8f8;
+            color: #4d3b70;
+            display: none;
+        }
+
+        /* SEARCH */
+        .search-box {
+            background: white;
+            padding: 18px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(80, 60, 120, 0.06);
+        }
+
+        /* NOTES */
+        .notes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .notes-header h2 {
+            font-size: 22px;
+        }
+
+        .notes-count {
+            color: #8062b7;
+            font-size: 14px;
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .note-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(80, 60, 120, 0.07);
+            position: relative;
+            min-height: 190px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .note-category {
+            display: inline-block;
+            background: #eee8f8;
+            color: #8062b7;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            width: fit-content;
+            margin-bottom: 12px;
+        }
+
+        .note-card h3 {
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+
+        .note-content {
+            color: #665f75;
+            line-height: 1.5;
+            font-size: 14px;
+            white-space: pre-wrap;
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .note-date {
+            font-size: 11px;
+            color: #9a91aa;
+            margin-top: 15px;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .edit-btn {
+            background: #eee8f8;
+            color: #8062b7;
+        }
+
+        .delete-btn {
+            background: #f4eeee;
+            color: #a34f4f;
+        }
+
+        .empty {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            color: #81778f;
+            grid-column: 1 / -1;
+        }
+
+        /* MOBILE */
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                position: relative;
+            }
+
+            body {
+                display: block;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+
+            .form-row {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                padding: 15px;
+            }
+
+            .nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .nav a {
+                margin: 0;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>My Planner</h2>
+            <p>Plan • Organize • Achieve</p>
+        </div>
+
+        <nav class="nav">
+            <a href="index.html">🏠 Dashboard</a>
+            <a href="calendar.html">📅 Calendar</a>
+            <a href="tasks.html">✓ Tasks</a>
+            <a href="goals.html">🎯 Goals</a>
+            <a href="habits.html">🔄 Habits</a>
+            <a href="notes.html" class="active">📝 Notes</a>
+            <a href="settings.html">⚙ Settings</a>
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <div class="header">
+            <h1>My Notes</h1>
+            <p>Write down ideas, reminders and important information.</p>
+        </div>
+
+
+        <!-- NOTE EDITOR -->
+        <section class="editor">
+
+            <h2 id="editorTitle">Create New Note</h2>
+
+            <div class="form-row">
+
+                <input
+                    type="text"
+                    id="noteTitle"
+                    placeholder="Note title"
+                >
+
+                <select id="noteCategory">
+
+                    <option value="Personal">Personal</option>
+                    <option value="School">School</option>
+                    <option value="Work">Work</option>
+                    <option value="Ideas">Ideas</option>
+                    <option value="Important">Important</option>
+
+                </select>
+
+            </div>
+
+            <textarea
+                id="noteContent"
+                placeholder="Write your note here..."
+            ></textarea>
+
+            <div class="buttons">
+
+                <button
+                    class="save-btn"
+                    onclick="saveNote()"
+                    id="saveButton"
+                >
+                    Save Note
+                </button>
+
+                <button
+                    class="cancel-btn"
+                    onclick="cancelEdit()"
+                    id="cancelButton"
+                >
+                    Cancel
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- SEARCH -->
+        <section class="search-box">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="🔍 Search your notes..."
+                oninput="displayNotes()"
+            >
+
+        </section>
+
+
+        <!-- NOTES -->
+        <div class="notes-header">
+
+            <h2>Saved Notes</h2>
+
+            <span
+                class="notes-count"
+                id="notesCount"
+            >
+                0 notes
+            </span>
+
+        </div>
+
+        <section
+            class="notes-grid"
+            id="notesContainer"
+        ></section>
+
+    </main>
+
+
+    <script>
+
+        /* =========================
+           NOTES DATA
+        ========================= */
+
+        let notes = JSON.parse(
+            localStorage.getItem("plannerNotes")
+        ) || [];
+
+        let editingId = null;
+
+
+        /* =========================
+           SAVE DATA
+        ========================= */
+
+        function saveData() {
+
+            localStorage.setItem(
+                "plannerNotes",
+                JSON.stringify(notes)
+            );
+
+        }
+
+
+        /* =========================
+           SAVE NOTE
+        ========================= */
+
+        function saveNote() {
+
+            const title =
+                document.getElementById("noteTitle").value.trim();
+
+            const content =
+                document.getElementById("noteContent").value.trim();
+
+            const category =
+                document.getElementById("noteCategory").value;
+
+
+            if (title === "" || content === "") {
+
+                alert("Please enter a title and note content.");
+
+                return;
+            }
+
+
+            /* EDIT EXISTING NOTE */
+
+            if (editingId !== null) {
+
+                const note = notes.find(
+                    n => n.id === editingId
+                );
+
+                if (note) {
+
+                    note.title = title;
+                    note.content = content;
+                    note.category = category;
+                    note.date = new Date().toLocaleDateString();
+
+                }
+
+                editingId = null;
+
+            }
+
+            /* CREATE NEW NOTE */
+
+            else {
+
+                const newNote = {
+
+                    id: Date.now(),
+
+                    title: title,
+
+                    content: content,
+
+                    category: category,
+
+                    date: new Date().toLocaleDateString()
+
+                };
+
+                notes.unshift(newNote);
+
+            }
+
+
+            saveData();
+
+            clearEditor();
+
+            displayNotes();
+
+        }
+
+
+        /* =========================
+           DISPLAY NOTES
+        ========================= */
+
+        function displayNotes() {
+
+            const container =
+                document.getElementById("notesContainer");
+
+            const search =
+                document.getElementById("searchInput")
+                .value
+                .toLowerCase()
+                .trim();
+
+
+            const filteredNotes = notes.filter(note =>
+
+                note.title.toLowerCase().includes(search) ||
+
+                note.content.toLowerCase().includes(search) ||
+
+                note.category.toLowerCase().includes(search)
+
+            );
+
+
+            container.innerHTML = "";
+
+
+            document.getElementById("notesCount").textContent =
+                filteredNotes.length +
+                (filteredNotes.length === 1 ? " note" : " notes");
+
+
+            if (filteredNotes.length === 0) {
+
+                container.innerHTML = `
+                    <div class="empty">
+                        <h3>No notes found</h3>
+                        <p>Create a note or try another search.</p>
+                    </div>
+                `;
+
+                return;
+            }
+
+
+            filteredNotes.forEach(note => {
+
+                const card = document.createElement("div");
+
+                card.className = "note-card";
+
+
+                card.innerHTML = `
+
+                    <span class="note-category">
+                        ${escapeHTML(note.category)}
+                    </span>
+
+                    <h3>
+                        ${escapeHTML(note.title)}
+                    </h3>
+
+                    <div class="note-content">
+                        ${escapeHTML(note.content)}
+                    </div>
+
+                    <div class="note-date">
+                        Created/updated: ${escapeHTML(note.date)}
+                    </div>
+
+                    <div class="note-actions">
+
+                        <button
+                            class="edit-btn"
+                            onclick="editNote(${note.id})"
+                        >
+                            Edit
+                        </button>
+
+                        <button
+                            class="delete-btn"
+                            onclick="deleteNote(${note.id})"
+                        >
+                            Delete
+                        </button>
+
+                    </div>
+                `;
+
+
+                container.appendChild(card);
+
+            });
+
+        }
+
+
+        /* =========================
+           EDIT NOTE
+        ========================= */
+
+        function editNote(id) {
+
+            const note = notes.find(
+                n => n.id === id
+            );
+
+            if (!note) return;
+
+
+            document.getElementById("noteTitle").value =
+                note.title;
+
+            document.getElementById("noteContent").value =
+                note.content;
+
+            document.getElementById("noteCategory").value =
+                note.category;
+
+
+            editingId = id;
+
+
+            document.getElementById("editorTitle").textContent =
+                "Edit Note";
+
+            document.getElementById("saveButton").textContent =
+                "Update Note";
+
+            document.getElementById("cancelButton").style.display =
+                "inline-block";
+
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        }
+
+
+        /* =========================
+           DELETE NOTE
+        ========================= */
+
+        function deleteNote(id) {
+
+            const confirmDelete =
+                confirm("Delete this note?");
+
+
+            if (!confirmDelete) return;
+
+
+            notes = notes.filter(
+                note => note.id !== id
+            );
+
+
+            saveData();
+
+            displayNotes();
+
+        }
+
+
+        /* =========================
+           CANCEL EDIT
+        ========================= */
+
+        function cancelEdit() {
+
+            editingId = null;
+
+            clearEditor();
+
+        }
+
+
+        /* =========================
+           CLEAR EDITOR
+        ========================= */
+
+        function clearEditor() {
+
+            document.getElementById("noteTitle").value = "";
+
+            document.getElementById("noteContent").value = "";
+
+            document.getElementById("noteCategory").value =
+                "Personal";
+
+            document.getElementById("editorTitle").textContent =
+                "Create New Note";
+
+            document.getElementById("saveButton").textContent =
+                "Save Note";
+
+            document.getElementById("cancelButton").style.display =
+                "none";
+
+        }
+
+
+        /* =========================
+           SECURITY
+        ========================= */
+
+        function escapeHTML(text) {
+
+            const div = document.createElement("div");
+
+            div.textContent = text;
+
+            return div.innerHTML;
+
+        }
+
+
+        /* =========================
+           START
+        ========================= */
+
+        displayNotes();
+
+    </script>
+
+</body>
+</html><script>
+    /* =========================
+       GLOBAL PLANNER THEME
+    ========================= */
+
+    function applyPlannerTheme() {
+
+        const darkMode =
+            localStorage.getItem("plannerDarkMode") === "true";
+
+        const theme =
+            localStorage.getItem("plannerTheme") || "lavender";
+
+
+        /* DARK MODE */
+
+        if (darkMode) {
+            document.body.classList.add("dark");
+        } else {
+            document.body.classList.remove("dark");
+        }
+
+
+        /* THEME COLORS */
+
+        const themes = {
+
+            lavender: {
+                primary: "#8062b7",
+                sidebar: "#ddd5f3",
+                soft: "#eee8f8"
+            },
+
+            blue: {
+                primary: "#5577b8",
+                sidebar: "#dce5f5",
+                soft: "#e9eef9"
+            },
+
+            green: {
+                primary: "#5b9472",
+                sidebar: "#dcece3",
+                soft: "#e7f2eb"
+            }
+
+        };
+
+
+        const selected =
+            themes[theme] || themes.lavender;
+
+
+        document.documentElement.style.setProperty(
+            "--primary",
+            selected.primary
+        );
+
+        document.documentElement.style.setProperty(
+            "--sidebar",
+            selected.sidebar
+        );
+
+        document.documentElement.style.setProperty(
+            "--soft",
+            selected.soft
+        );
+
+    }
+
+
+    applyPlannerTheme();
+</script>
